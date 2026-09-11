@@ -8,14 +8,14 @@ export class BooksRepository {
 
   async findAll() {
     const result = await this.pool.query(
-      'SELECT * FROM books ORDER BY book_id',
+      'SELECT * FROM library_books ORDER BY book_id',
     );
     return result.rows;
   }
 
   async findById(bookId: number) {
     const result = await this.pool.query(
-      'SELECT * FROM books WHERE book_id = $1',
+      'SELECT * FROM library_books WHERE book_id = $1',
       [bookId],
     );
     return result.rows[0] || null;
@@ -23,7 +23,7 @@ export class BooksRepository {
 
   async create(title: string, author: string, publishedYear: number) {
     const result = await this.pool.query(
-      `INSERT INTO books (title, author, published_year)
+      `INSERT INTO library_books (title, author, published_year)
        VALUES ($1, $2, $3)
        RETURNING *`,
       [title, author, publishedYear],
@@ -33,7 +33,7 @@ export class BooksRepository {
 
   async update(bookId: number, title: string, author: string, publishedYear: number) {
     const result = await this.pool.query(
-      `UPDATE books SET title = $1, author = $2, published_year = $3
+      `UPDATE library_books SET title = $1, author = $2, published_year = $3
        WHERE book_id = $4
        RETURNING *`,
       [title, author, publishedYear, bookId],
@@ -43,7 +43,7 @@ export class BooksRepository {
 
   async delete(bookId: number) {
     const result = await this.pool.query(
-      'DELETE FROM books WHERE book_id = $1 RETURNING *',
+      'DELETE FROM library_books WHERE book_id = $1 RETURNING *',
       [bookId],
     );
     return result.rows[0] || null;

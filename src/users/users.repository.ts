@@ -8,7 +8,7 @@ export class UsersRepository {
 
     async findByUsername(username: string) {
         const result =  await this.pool.query(
-            'SELECT * FROM users WHERE username = $1',
+            'SELECT * FROM library_users WHERE username = $1',
             [username],
         )
         return result.rows[0] || null
@@ -16,7 +16,7 @@ export class UsersRepository {
 
     async findById(userId: number) {
         const result = await this.pool.query(
-            'SELECT user_id, username, full_name, role, created_at FROM users WHERE user_id = $1',
+            'SELECT user_id, username, full_name, role, created_at FROM library_users WHERE user_id = $1',
             [userId],
         )
         return result.rows[0] || null
@@ -24,14 +24,14 @@ export class UsersRepository {
 
     async findAll() {
         const result = await this.pool.query(
-            'SELECT user_id, username, full_name, role, created_at FROM users ORDER BY user_id',
+            'SELECT user_id, username, full_name, role, created_at FROM library_users ORDER BY user_id',
         )
         return result.rows
     }
 
     async create(username: string, passwordHash: string, fullName: string, role: string) {
         const result = await this.pool.query(
-            `INSERT INTO users (username, password_hash, full_name, role)
+            `INSERT INTO library_users (username, password_hash, full_name, role)
              VALUES ($1, $2, $3, $4)
              RETURNING user_id, username, full_name, role, created_at`,
             [username, passwordHash, fullName, role],

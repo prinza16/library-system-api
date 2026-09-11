@@ -25,9 +25,9 @@ export class BorrowingsRepository {
   async findAll() {
     const result = await this.pool.query(
       `SELECT br.*, bk.title AS book_title, u.full_name AS borrower_name
-       FROM borrowings br
-       JOIN books bk ON br.book_id = bk.book_id
-       JOIN users u ON br.user_id = u.user_id
+       FROM library_borrowings br
+       JOIN library_books bk ON br.book_id = bk.book_id
+       JOIN library_users u ON br.user_id = u.user_id
        ORDER BY br.borrow_id DESC`,
     );
     return result.rows;
@@ -36,8 +36,8 @@ export class BorrowingsRepository {
   async findByUserId(userId: number) {
     const result = await this.pool.query(
       `SELECT br.*, bk.title AS book_title
-       FROM borrowings br
-       JOIN books bk ON br.book_id = bk.book_id
+       FROM library_borrowings br
+       JOIN library_books bk ON br.book_id = bk.book_id
        WHERE br.user_id = $1
        ORDER BY br.borrow_id DESC`,
       [userId],
