@@ -1,0 +1,41 @@
+import { Inject, Injectable } from "@nestjs/common";
+import { PG_POOL } from "../database/database.module";
+import { Pool } from "pg";
+
+@Injectable()
+export class UsersRepository {
+    constructor(@Inject(PG_POOL) private readonly pool: Pool) {}
+
+    async findByUsername(username: string) {
+        const result =  await this.pool.query(
+            'SELECT * FROM users WHERE username = $1',
+            [username],
+        )
+        return result.rows[0] || null
+    }
+
+    async findById(userId: number) {
+        const result = await this.pool.query(
+            'SELECT user_id, username, full_name, role, created_at FROM users WHERE user_id = $1',
+            [userId],
+        )
+        return result.rows[0] || null
+    }
+
+    async findAll() {
+        const result = await this.pool.query(
+            'SELECT user_id, username, full_name, role, created_at FROM users ORDER BY user_id',
+        )
+        return result.rows
+    }
+
+    async create(username: string, passwordHash: string, fullName: string, role: string) {
+        const result = await this.pool.query(
+            `INSERT INTO users (username, password_hash, full_name, role)
+             VALUES ($1, $2, $3, $4)
+             RETURNING user_id, username, full_name, role, created_at`,
+            [username, passwordHash, fullName, role],
+        )
+        return result.rows[0]
+    }
+}
