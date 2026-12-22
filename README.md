@@ -49,5 +49,6 @@ All endpoints except login require `Authorization: Bearer <token>`. Tokens expir
 | GET | `/borrowings/my` | member, librarian |
 | GET | `/borrowings`, `/borrowings/overdue` | admin, librarian |
 | GET, POST | `/users` | admin, librarian |
+| PATCH | `/users/:id` | admin (any account), librarian (members only) |
 
 The default loan period is 7 days.

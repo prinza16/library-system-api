@@ -19,8 +19,8 @@ export class BorrowingsController {
 
   @Post('return/:id')
   @Roles('member', 'librarian')
-  async return(@Param('id') id: string) {
-    return this.borrowingsService.returnBook(+id);
+  async return(@Req() req: Request, @Param('id') id: string) {
+    return this.borrowingsService.returnBook(+id, req.user as any);
   }
 
   @Get()

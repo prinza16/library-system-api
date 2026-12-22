@@ -29,6 +29,17 @@ export class UsersRepository {
         return result.rows
     }
 
+    async update(userId: number, fullName: string, role: string, passwordHash: string | null) {
+        const result = await this.pool.query(
+            `UPDATE library_users
+             SET full_name = $2, role = $3, password_hash = COALESCE($4, password_hash)
+             WHERE user_id = $1
+             RETURNING user_id, username, full_name, role, created_at`,
+            [userId, fullName, role, passwordHash],
+        )
+        return result.rows[0]
+    }
+
     async create(username: string, passwordHash: string, fullName: string, role: string) {
         const result = await this.pool.query(
             `INSERT INTO library_users (username, password_hash, full_name, role)

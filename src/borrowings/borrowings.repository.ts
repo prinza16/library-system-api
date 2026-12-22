@@ -22,6 +22,14 @@ export class BorrowingsRepository {
     return result.rows[0];
   }
 
+  async findOwnerId(borrowId: number): Promise<number | null> {
+    const result = await this.pool.query(
+      'SELECT user_id FROM library_borrowings WHERE borrow_id = $1',
+      [borrowId],
+    );
+    return result.rows[0]?.user_id ?? null;
+  }
+
   async findAll() {
     const result = await this.pool.query(
       `SELECT br.*, bk.title AS book_title, u.full_name AS borrower_name

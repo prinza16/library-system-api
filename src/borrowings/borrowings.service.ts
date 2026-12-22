@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
 import { BorrowingsRepository } from './borrowings.repository';
 
 @Injectable()
@@ -14,7 +14,14 @@ export class BorrowingsService {
     }
   }
 
-  async returnBook(borrowId: number) {
+  async returnBook(borrowId: number, user: { userId: number; role: string }) {
+    // สมาชิกคืนได้เฉพาะรายการของตัวเอง ส่วนบรรณารักษ์คืนแทนได้
+    if (user.role === 'member') {
+      const ownerId = await this.borrowingsRepository.findOwnerId(borrowId);
+      if (ownerId !== user.userId) {
+        throw new ForbiddenException('คืนได้เฉพาะรายการยืมของตัวเอง');
+      }
+    }
     try {
       return await this.borrowingsRepository.returnBook(borrowId);
     } catch (err: any) {
