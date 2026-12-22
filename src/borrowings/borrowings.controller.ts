@@ -11,12 +11,14 @@ export class BorrowingsController {
   constructor(private readonly borrowingsService: BorrowingsService) {}
 
   @Post('borrow')
+  @Roles('member', 'librarian')
   async borrow(@Req() req: Request, @Body() body: { bookId: number }) {
     const userId = (req.user as any).userId;
     return this.borrowingsService.borrowBook(body.bookId, userId);
   }
 
   @Post('return/:id')
+  @Roles('member', 'librarian')
   async return(@Param('id') id: string) {
     return this.borrowingsService.returnBook(+id);
   }
@@ -28,6 +30,7 @@ export class BorrowingsController {
   }
 
   @Get('my')
+  @Roles('member', 'librarian')
   async myBorrowings(@Req() req: Request) {
     const userId = (req.user as any).userId;
     return this.borrowingsService.getMyBorrowings(userId);
