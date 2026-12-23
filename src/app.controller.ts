@@ -6,9 +6,11 @@ import { Pool } from 'pg';
 export class AppController {
   constructor(@Inject(PG_POOL) private readonly pool: Pool) {}
 
-  @Get('test-db')
-  async testDb() {
-    const result = await this.pool.query('SELECT NOW()')
-    return result.rows[0]
+  // ใช้เป็นจุดเช็กสถานะ (health check) ให้บริการ uptime ยิงเป็นระยะ ช่วยให้ API ไม่หลับ
+  // และทำให้ฐานข้อมูลมีกิจกรรมเสมอ ไม่คืนข้อมูลอะไรเกินจำเป็น
+  @Get('health')
+  async health() {
+    await this.pool.query('SELECT 1');
+    return { status: 'ok' };
   }
 }
